@@ -1,0 +1,17 @@
+# Built snap packages
+*.snap
+
+# Snapcraft build artifacts
+parts/
+prime/
+stage/
+.snapcraft/
+
+# Snapcraft cache and logs
+snap/.snapcraft/
+
+# Editor and OS artifacts
+.DS_Store
+*~
+*.swp
+*.swo

@@ -1,0 +1,134 @@
+name: lutris
+base: core24
+grade: stable
+confinement: strict
+adopt-info: lutris
+
+platforms:
+  amd64:
+    build-on: [amd64]
+    build-for: [amd64]
+
+parts:
+  lutris:
+    plugin: dump
+    source: https://download.opensuse.org/repositories/home:/strycore:/lutris/Debian_13/all/lutris_0.5.22_all.deb
+    source-type: deb
+    parse-info: [usr/share/metainfo/net.lutris.Lutris.metainfo.xml]
+    override-build: |
+      craftctl default
+      sed -i 's|^Icon=.*|Icon=/usr/share/icons/hicolor/scalable/apps/lutris.svg|' \
+        "$CRAFT_PART_INSTALL/usr/share/applications/net.lutris.Lutris.desktop"
+
+  launcher:
+    plugin: dump
+    source: snap/local
+    organize:
+      launcher: bin/lutris-launch
+
+  lutris-runtime:
+    plugin: nil
+    override-pull: |
+      if [ "$CRAFT_ARCH_TRIPLET_BUILD_FOR" = "x86_64-linux-gnu" ]; then
+        dpkg --add-architecture i386
+        apt-get update
+      fi
+    stage-packages:
+      - cabextract
+      - curl
+      - fluid-soundfont-gs
+      - gir1.2-glib-2.0
+      - gir1.2-gnomedesktop-3.0
+      - gir1.2-gtk-3.0
+      - gir1.2-webkit2-4.1
+      - libgnutls30t64
+      - libvulkan1
+      - libxrandr2
+      - mesa-utils
+      - p7zip-full
+      - psmisc
+      - python3
+      - python3.12
+      - python3.12-minimal
+      - python3-dbus
+      - python3-distro
+      - python3-gi
+      - python3-lxml
+      - python3-magic
+      - python3-pil
+      - python3-requests
+      - python3-setproctitle
+      - python3-yaml
+      - unzip
+      - wine
+      - x11-xserver-utils
+      - xterm
+      - xz-utils
+      - on amd64:
+        - lib32gcc-s1
+        - libc6-i386
+        - libglu1-mesa:i386
+        - libglvnd0:i386
+        - libglx-mesa0:i386
+        - libgnutls30t64:i386
+        - libx11-6:i386
+    stage:
+      - -usr/lib/*/libjavascriptcore*
+      - -usr/lib/*/libwebkit*
+
+lint:
+  ignore:
+    - library:
+      - usr/lib/i386-linux-gnu/**
+      - usr/lib32/**
+
+layout:
+  /etc/ld.so.cache:
+    bind-file: $SNAP_COMMON/etc/ld.so.cache
+
+slots:
+  dbus-lutris:
+    interface: dbus
+    bus: session
+    name: net.lutris.Lutris
+
+environment:
+  HOME: $SNAP_USER_COMMON
+
+hooks:
+  install:
+    plugs:
+      - network
+
+apps:
+  lutris:
+    command: bin/lutris-launch
+    extensions: [gnome]
+    desktop: usr/share/applications/net.lutris.Lutris.desktop
+    common-id: net.lutris.Lutris
+    plugs:
+      - audio-playback
+      - browser-support
+      - daemon-notify
+      - desktop
+      - desktop-legacy
+      - gsettings
+      - hardware-observe
+      - home
+      - io-ports-control
+      - joystick
+      - kvm
+      - libvirt
+      - mount-observe
+      - network
+      - network-bind
+      - network-manager
+      - opengl
+      - pulseaudio
+      - removable-media
+      - screen-inhibit-control
+      - unity7
+      - wayland
+      - x11
+    slots:
+      - dbus-lutris
